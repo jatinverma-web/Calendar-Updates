@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Calendar System by Jatin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+            background-color: #f7f6f3;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            color: #4a4a4a;
+        }
+
+        .container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            max-width: 500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: #2d2d2d;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 14px;
+            color: #888888;
+            font-weight: 400;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e8e6e1;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group:last-of-type {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2d2d2d;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e8e6e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #2d2d2d;
+            background-color: #fafaf8;
+            transition: all 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #d0ccc7;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.02);
+        }
+
+        input[type="text"]::placeholder {
+            color: #aaa9a3;
+        }
+
+        select {
+            cursor: pointer;
+        }
+
+        option {
+            background: white;
+            color: #2d2d2d;
+        }
+
+        .optional-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: none;
+            letter-spacing: normal;
+            font-weight: 400;
+            margin-left: 4px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-submit {
+            background-color: #2d2d2d;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #1a1a1a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            background-color: #a8a6a0;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-clear {
+            background-color: #f0eeeb;
+            color: #4a4a4a;
+        }
+
+        .btn-clear:hover {
+            background-color: #e8e6e1;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .success {
+            background-color: #f0fdf4;
+            color: #166534;
+            border: 1px solid #dcfce7;
+        }
+
+        .error {
+            background-color: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .info {
+            background-color: #f0f9ff;
+            color: #0c4a6e;
+            border: 1px solid #bae6fd;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #e8e6e1;
+            font-size: 12px;
+            color: #999;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                max-width: 100%;
+            }
+
+            .card {
+                padding: 24px;
+            }
+
+            .header-title {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="header-title">Case Calendar System by Jatin</h1>
+            <p class="header-subtitle">Update court hearing dates in seconds</p>
+        </header>
+
+        <div class="card">
+            <form id="caseForm">
+                <div class="form-group">
+                    <label for="caseName">Case Name</label>
+                    <input 
+                        type="text" 
+                        id="caseName" 
+                        name="caseName" 
+                        placeholder="e.g., Smith v. Johnson"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="court">Court / Jurisdiction</label>
+                    <input 
+                        type="text" 
+                        id="court" 
+                        name="court" 
+                        placeholder="e.g., Supreme Court of NY"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="nextDate">Next Date</label>
+                    <input 
+                        type="date" 
+                        id="nextDate" 
+                        name="nextDate" 
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="stage">Stage <span class="optional-label">(optional)</span></label>
+                    <select id="stage" name="stage">
+                        <option value="">Select a stage...</option>
+                        <option value="Initial Hearing">Initial Hearing</option>
+                        <option value="Preliminary Hearing">Preliminary Hearing</option>
+                        <option value="Motion Hearing">Motion Hearing</option>
+                        <option value="Discovery">Discovery</option>
+                        <option value="Mediation">Mediation</option>
+                        <option value="Pre-Trial">Pre-Trial</option>
+                        <option value="Trial">Trial</option>
+                        <option value="Appeal">Appeal</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn-submit">
+                        <span id="submitText">Update Calendar</span>
+                    </button>
+                    <button type="reset" class="btn-clear">Clear</button>
+                </div>
+
+                <div id="message" class="message"></div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>Developed by Jatin</p>
+    </footer>
+
+    <script>
+        // Replace this with your Google Apps Script deployment URL
+        const SCRIPT_URL = 'https://script.google.com/macros/d/YOUR_DEPLOYMENT_ID/usercontent';
+
+        const form = document.getElementById('caseForm');
+        const messageEl = document.getElementById('message');
+        const submitButton = form.querySelector('.btn-submit');
+        const submitText = document.getElementById('submitText');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Validate form
+            const caseName = document.getElementById('caseName').value.trim();
+            const court = document.getElementById('court').value.trim();
+            const nextDate = document.getElementById('nextDate').value.trim();
+            const stage = document.getElementById('stage').value.trim();
+
+            if (!caseName || !court || !nextDate) {
+                showMessage('Please fill in all required fields', 'error');
+                return;
+            }
+
+            // Disable submit button and show loading state
+            submitButton.disabled = true;
+            submitText.textContent = 'Updating...';
+
+            try {
+                const payload = {
+                    caseName,
+                    court,
+                    date: nextDate,
+                    stage: stage || ''
+                };
+
+                // Submit to Google Apps Script
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                // Success message (no-cors mode doesn't give us response body, so we show success)
+                showMessage('✓ Calendar updated successfully!', 'success');
+                form.reset();
+
+                // Reset button after delay
+                setTimeout(() => {
+                    submitButton.disabled = false;
+                    submitText.textContent = 'Update Calendar';
+                }, 2000);
+
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('Error updating calendar. Please try again.', 'error');
+                submitButton.disabled = false;
+                submitText.textContent = 'Update Calendar';
+            }
+        });
+
+        function showMessage(text, type) {
+            messageEl.className = `message ${type} show`;
+            messageEl.textContent = text;
+            
+            // Auto-hide message after 5 seconds
+            setTimeout(() => {
+                messageEl.classList.remove('show');
+            }, 5000);
+        }
+
+        // Set today's date as minimum
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('nextDate').setAttribute('min', today);
+    </script>
+</body>
+</html>
